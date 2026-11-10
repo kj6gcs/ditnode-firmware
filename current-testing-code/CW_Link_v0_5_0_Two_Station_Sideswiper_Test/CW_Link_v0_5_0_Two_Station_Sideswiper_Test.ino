@@ -53,7 +53,7 @@
 // =========================================================
 
 // Change to 2 when programming the second ESP32.
-constexpr uint32_t STATION_ID = 1;
+constexpr uint32_t STATION_ID = 2;
 
 // Replace these zeroes with actual headset addresses.
 // Both arrays must be identical in both firmware copies.
@@ -705,15 +705,19 @@ void loop() {
     // Continue looking for Bluetooth reconnection.
   }
 
-  // Start Wi-Fi/ESP-NOW after Bluetooth connects.
-  if (bluetoothConnected && !espNowReady) {
-    initializeEspNow();
-  }
+
+  // TEMPORARY TEST:
+  // Disable ESP-NOW while checking local sidetone latency.
+  //
+  // if (bluetoothConnected && !espNowReady) {
+  //   initializeEspNow();
+  // }
 
   if (espNowReady) {
     sendKeyState();
     processRemoteKey();
   }
+
 
   // Periodic status.
   static uint32_t lastStatusMs = 0;

@@ -123,7 +123,7 @@ Change **only** the station ID:
 constexpr uint32_t STATION_ID = 2;
 ```
 
-Upload to the second ESP32 and power on its assigned A70. Do **not** accidentally reflash Station 1 with `STATION_ID = 2`.
+Upload to the second ESP32 and power on its assigned A70. Do **not** accidentally reflash Station 1 with `STATION_ID = 1`.
 
 ### 5. Check the responsiveness settings
 
