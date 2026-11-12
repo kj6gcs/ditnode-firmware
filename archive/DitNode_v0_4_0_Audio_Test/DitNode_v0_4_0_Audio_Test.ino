@@ -1,6 +1,6 @@
 
 /*
- * CW Link v0.4.0-alpha
+ * DitNode v0.4.0-alpha
  * Bluetooth-First ESP-NOW + A2DP Integration Test
  *
  * Copyright (c) 2026. All rights reserved.
@@ -367,7 +367,7 @@ void setup() {
 
   Serial.println();
   Serial.println("==============================");
-  Serial.println(" CW LINK v0.4.0-alpha");
+  Serial.println(" DitNode v0.4.0-alpha");
   Serial.println(" Bluetooth-First Test");
   Serial.println("==============================");
 
@@ -385,10 +385,10 @@ void setup() {
   Serial.println();
 
   if (wirelessReady) {
-    Serial.println("CW LINK RUNNING");
+    Serial.println("DitNode RUNNING");
   } else {
     Serial.println(
-      "CW LINK: Wireless initialization failed"
+      "DitNode: Wireless initialization failed"
     );
   }
 }

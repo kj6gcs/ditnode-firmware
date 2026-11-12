@@ -1,6 +1,6 @@
 
 /*
- * CW Link - AirPods Bluetooth Diagnostic Test
+ * DitNode - AirPods Bluetooth Diagnostic Test
  *
  * Station: COM8 (Left-Handed Station)
  * Hardware: ESP32-D0WD-V3
@@ -269,7 +269,7 @@ void setup() {
 
   Serial.println();
   Serial.println("================================");
-  Serial.println(" CW LINK - AIRPODS DEBUG TEST");
+  Serial.println(" DitNode - AIRPODS DEBUG TEST");
   Serial.println("================================");
 
   Serial.println("Station: COM8");

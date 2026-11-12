@@ -1,4 +1,4 @@
-# KJ6GCS CW Link — v0.2.0-alpha
+# KJ6GCS DitNode — v0.2.0-alpha
 
 This archive contains the original laptop sketch used for the functioning standalone Bluetooth CW key test, together with a copy containing a documentation header only.
 

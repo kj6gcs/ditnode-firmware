@@ -1,7 +1,7 @@
 
 /*
   =========================================================
-  CW LINK v0.5.0-alpha
+  DitNode v0.5.0-alpha
   Two-Station Sideswiper + ESP-NOW + Bluetooth A2DP
   =========================================================
 
@@ -114,7 +114,7 @@ const uint8_t BROADCAST_MAC[6] = {
   0xFF, 0xFF, 0xFF
 };
 
-// Compatible with our earlier CW Link packet layout.
+// Compatible with our earlier DitNode packet layout.
 struct __attribute__((packed)) CWPacket {
   uint32_t magic;
   uint32_t stationID;
@@ -632,7 +632,7 @@ void setup() {
 
   Serial.println();
   Serial.println("================================");
-  Serial.println(" CW LINK v0.5.0-alpha");
+  Serial.println(" DitNode v0.5.0-alpha");
   Serial.println(" TWO-STATION SIDESWIPER");
   Serial.println("================================");
 

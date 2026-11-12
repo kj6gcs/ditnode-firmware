@@ -4,11 +4,11 @@ import serial
 import sounddevice as sd
 import numpy as np
 
-# How to Use this Program with KJ6GC's CW Link PC Audio Sidetone
+# How to Use this Program with KJ6GC's DitNode PC Audio Sidetone
 # Check comm port (serial port) your esp32 is on: py -m serial.tools.list_ports -v
-# Run the program: py cw_link_pc_audio.py COM7[YOUR COMM NUMBER HERE]
+# Run the program: py DitNode_audio.py COM7[YOUR COMM NUMBER HERE]
 
-# CW Link PC sidetone
+# DitNode PC sidetone
 SAMPLE_RATE = 48000
 FREQUENCY = 700
 VOLUME = 0.15
@@ -49,7 +49,7 @@ def main():
 
     port = sys.argv[1]
 
-    print(f"Connecting to CW Link on {port}...")
+    print(f"Connecting to DitNode on {port}...")
 
     with serial.Serial(port, 115200, timeout=0.05) as esp:
         with sd.OutputStream(
@@ -83,7 +83,7 @@ def main():
 
             except KeyboardInterrupt:
                 key_down = False
-                print("\nCW Link disconnected.")
+                print("\nDitNode disconnected.")
 
 if __name__ == "__main__":
     main()

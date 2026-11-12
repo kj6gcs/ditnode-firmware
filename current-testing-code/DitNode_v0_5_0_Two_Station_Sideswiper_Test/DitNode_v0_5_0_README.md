@@ -1,4 +1,4 @@
-# CW Link — v0.5.0-alpha
+# DitNode — v0.5.0-alpha
 
 **Two-station wireless Morse code practice using ESP32, ESP-NOW, and Bluetooth headphones.**
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-CW Link connects two standalone Morse practice stations without a PC or internet connection. Each station reads a physical key or pushbutton, plays a local sidetone through its assigned Bluetooth headphones, and sends key-down/key-up events to the other station over ESP-NOW. The receiving station plays a separate-pitch sidetone.
+DitNode connects two standalone Morse practice stations without a PC or internet connection. Each station reads a physical key or pushbutton, plays a local sidetone through its assigned Bluetooth headphones, and sends key-down/key-up events to the other station over ESP-NOW. The receiving station plays a separate-pitch sidetone.
 
 **What's new in v0.5.0-alpha**
 
@@ -22,25 +22,25 @@ CW Link connects two standalone Morse practice stations without a PC or internet
 
 For **each station**:
 
-| Component | Notes |
-| --- | --- |
+| Component               | Notes                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------- |
 | ESP32 development board | Original ESP32 with Bluetooth Classic support; tested with ESP32-D0WD-V3 (4 MB flash) |
-| Morse key | Homemade sideswiper/cootie or another normally-open contact key |
-| OneOdio A70 headphones | Bluetooth A2DP; each station uses its own pair |
-| USB power | USB connection to a computer or suitable power supply |
-| Breadboard/jumper wires | For the prototype |
-| Optional pushbutton | Alternate key input |
+| Morse key               | Homemade sideswiper/cootie or another normally-open contact key                       |
+| OneOdio A70 headphones  | Bluetooth A2DP; each station uses its own pair                                        |
+| USB power               | USB connection to a computer or suitable power supply                                 |
+| Breadboard/jumper wires | For the prototype                                                                     |
+| Optional pushbutton     | Alternate key input                                                                   |
 
 ### Wiring
 
 The ESP32 uses its internal pull-up resistors. Each contact **closes to GND** when activated; do not apply external voltage to the key input pins.
 
-| Connection | ESP32 pin |
-| --- | --- |
-| Sideswiper left contact | GPIO 25 |
-| Sideswiper right contact | GPIO 26 |
-| Optional pushbutton | GPIO 27 |
-| Sideswiper common / other button terminal | GND |
+| Connection                                | ESP32 pin |
+| ----------------------------------------- | --------- |
+| Sideswiper left contact                   | GPIO 25   |
+| Sideswiper right contact                  | GPIO 26   |
+| Optional pushbutton                       | GPIO 27   |
+| Sideswiper common / other button terminal | GND       |
 
 A sideswiper/cootie is **manually keyed**: either direction closes the same Morse signal. The firmware does not automatically generate dots and dashes or implement an iambic paddle keyer.
 
@@ -79,7 +79,7 @@ Power on **one** A70 in Bluetooth pairing mode. Disconnect it from phones, compu
 BT DEVICE: OneOdio A70 | MAC: AA:BB:CC:DD:EE:FF | RSSI: -55
 ```
 
-Record which *physical* headset corresponds to that address. Turn it off, put the second A70 into pairing mode, and record its distinct address. All-zero addresses mean **discovery only**, so `BT: 0` and `ESP-NOW: WAITING` are normal during this step.
+Record which _physical_ headset corresponds to that address. Turn it off, put the second A70 into pairing mode, and record its distinct address. All-zero addresses mean **discovery only**, so `BT: 0` and `ESP-NOW: WAITING` are normal during this step.
 
 ### 2. Assign one headset to each station
 
@@ -184,11 +184,11 @@ With both ESP32s powered and both A70s available for pairing:
 5. Try simultaneous keying; each station should mix local and remote sidetones.
 6. Release both keys and confirm both tones stop.
 
-| Keying action | Station 1 headset | Station 2 headset |
-| --- | --- | --- |
-| Station 1 keys | 700 Hz local | 850 Hz received |
-| Station 2 keys | 850 Hz received | 700 Hz local |
-| Both key | 700 Hz + 850 Hz | 700 Hz + 850 Hz |
+| Keying action  | Station 1 headset | Station 2 headset |
+| -------------- | ----------------- | ----------------- |
+| Station 1 keys | 700 Hz local      | 850 Hz received   |
+| Station 2 keys | 850 Hz received   | 700 Hz local      |
+| Both key       | 700 Hz + 850 Hz   | 700 Hz + 850 Hz   |
 
 ## How it works
 
@@ -228,18 +228,18 @@ Bluetooth Classic A2DP                       Bluetooth Classic A2DP
 
 ## Troubleshooting
 
-| Symptom | Check |
-| --- | --- |
-| `BT: 0` and `ESP-NOW: WAITING` | Confirm the assigned headset MAC is set, headphones are in pairing mode, and they're disconnected from other devices |
-| `HEADSET DISCOVERY MODE` appears | The selected station's headset MAC is still all zeroes |
-| `LOCAL KEY DOWN: LEFT/RIGHT` never appears | Confirm GPIO 25/26 wiring and that the moving common is connected to GND |
-| `BUTTON` registers but not the sideswiper | Check each fixed contact's separate GPIO wire and the moving lever's ground connection |
-| No `REMOTE STATION DETECTED!` | Confirm both ESP32s report `ESP-NOW READY`, use distinct station IDs, and share Wi-Fi channel 1 |
-| Headset connects, but sidetone feels delayed | A2DP adds buffering; the 1 ms debounce/envelope settings may help responsiveness but won't eliminate A2DP delay |
-| False or repeated key transitions | Increase debounce above 1 ms and inspect contact alignment / mechanical bounce |
+| Symptom                                       | Check                                                                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `BT: 0` and `ESP-NOW: WAITING`                | Confirm the assigned headset MAC is set, headphones are in pairing mode, and they're disconnected from other devices           |
+| `HEADSET DISCOVERY MODE` appears              | The selected station's headset MAC is still all zeroes                                                                         |
+| `LOCAL KEY DOWN: LEFT/RIGHT` never appears    | Confirm GPIO 25/26 wiring and that the moving common is connected to GND                                                       |
+| `BUTTON` registers but not the sideswiper     | Check each fixed contact's separate GPIO wire and the moving lever's ground connection                                         |
+| No `REMOTE STATION DETECTED!`                 | Confirm both ESP32s report `ESP-NOW READY`, use distinct station IDs, and share Wi-Fi channel 1                                |
+| Headset connects, but sidetone feels delayed  | A2DP adds buffering; the 1 ms debounce/envelope settings may help responsiveness but won't eliminate A2DP delay                |
+| False or repeated key transitions             | Increase debounce above 1 ms and inspect contact alignment / mechanical bounce                                                 |
 | Remote CW sounds like a solid continuous tone | Check for missing `REMOTE KEY UP` events; try the proposed 20 ms held / 15 ms idle refresh and 150 ms timeout on both stations |
-| Remote dahs suddenly cut off | The 150 ms proposed timeout may be too aggressive under packet loss; restore a longer timeout and compare logs |
-| Wrong headset connects | Check both headset MAC assignments and confirm the correct `STATION_ID` was flashed |
+| Remote dahs suddenly cut off                  | The 150 ms proposed timeout may be too aggressive under packet loss; restore a longer timeout and compare logs                 |
+| Wrong headset connects                        | Check both headset MAC assignments and confirm the correct `STATION_ID` was flashed                                            |
 
 ## Planned improvements
 
@@ -252,15 +252,15 @@ Bluetooth Classic A2DP                       Bluetooth Classic A2DP
 
 ## Version history
 
-| Version | Milestone |
-| --- | --- |
-| v0.4.1-alpha | Verified standalone sideswiper key input and A70 Bluetooth sidetone |
+| Version          | Milestone                                                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v0.4.1-alpha     | Verified standalone sideswiper key input and A70 Bluetooth sidetone                                                                                                                                                 |
 | **v0.5.0-alpha** | **Verified bidirectional ESP-NOW CW keying with two assigned A70 headsets; local responsiveness improved to 1 ms debounce/envelope. Remote joined-tone issue observed; proposed timing fix awaiting verification.** |
 
 ## Project
 
-**CW Link** is an experimental Morse code practice project developed as part of **The Microphone of KJ6GCS**.
+**DitNode** is an experimental Morse code practice project developed as part of **The Microphone of KJ6GCS**.
 
-Firmware repository: [kj6gcs/cw-link-firmware](https://github.com/kj6gcs/cw-link-firmware)
+Firmware repository: [kj6gcs/cw-link-firmware](https://github.com/kj6gcs/ditnode-firmware)
 
-**KJ6GCS** · *Build. Experiment. Transmit. Share.*
+**KJ6GCS** · _Build | Experiment | Transmit | Share._

@@ -1,6 +1,6 @@
 
 /*
-  CW Link v0.4.1-alpha
+  DitNode v0.4.1-alpha
   Local Sideswiper + Pushbutton Bluetooth Audio Test
 
   Hardware: Original ESP32 (ESP32-D0WD)
@@ -201,7 +201,7 @@ void setup() {
 
   Serial.println();
   Serial.println("==========================");
-  Serial.println(" CW LINK v0.4.1-alpha");
+  Serial.println(" DitNode v0.4.1-alpha");
   Serial.println(" SIDESWIPER AUDIO TEST");
   Serial.println("==========================");
 

@@ -1,6 +1,6 @@
 
 /*
- * CW Link - ESP-NOW Wireless Test
+ * DitNode - ESP-NOW Wireless Test
  * Version: 0.3.0-alpha (development)
  *
  * Copyright (c) 2026. All rights reserved.
@@ -110,7 +110,7 @@ void setup() {
 
   Serial.println();
   Serial.println("==========================");
-  Serial.println(" CW LINK v0.3.0-alpha");
+  Serial.println(" DitNode v0.3.0-alpha");
   Serial.println(" ESP-NOW Wireless Test");
   Serial.println("==========================");
 

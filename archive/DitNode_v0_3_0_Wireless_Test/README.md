@@ -1,9 +1,9 @@
-# CW Link v0.3.0-alpha
+# DitNode v0.3.0-alpha
 **Two-Way ESP-NOW Wireless Communication Test**
 
 ## Overview
 
-CW Link is an experimental Morse code training and communication platform designed to enable two users to practice and exchange CW wirelessly using independent ESP32-based devices.
+DitNode is an experimental Morse code training and communication platform designed to enable two users to practice and exchange CW wirelessly using independent ESP32-based devices.
 
 Version `0.3.0-alpha` introduces two-way wireless communication using Espressif's ESP-NOW protocol, allowing connected devices to exchange Morse key-down and key-up events without requiring a Wi-Fi router or internet connection.
 
@@ -84,7 +84,7 @@ Future development will also include interchangeable straight keys and iambic pa
 
 Copyright © 2026. All rights reserved.
 
-CW Link firmware is currently under proprietary development. No general permission is granted to copy, modify, or redistribute original project code without authorization, except as permitted by applicable law.
+DitNode firmware is currently under proprietary development. No general permission is granted to copy, modify, or redistribute original project code without authorization, except as permitted by applicable law.
 
 A future open-source firmware release is planned. Hardware designs and manufacturing files will remain separately licensed.
 

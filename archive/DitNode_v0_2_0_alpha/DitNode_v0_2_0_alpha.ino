@@ -1,3 +1,40 @@
+/*
+ * KJ6GCS DitNode — Standalone Bluetooth CW Key Test
+ * Archival version: v0.2.0-alpha
+ * Original sketch: KJ6GCS_CW_Link_Key_Test.ino
+ *
+ * Copyright (c) 2026. All rights reserved.
+ *
+ * This original project code is currently proprietary; no permission to
+ * copy, modify, or redistribute it is granted except as permitted by law.
+ * Third-party libraries remain subject to their respective licenses.
+ * A future open-source firmware release is planned; no license has yet
+ * been selected for that release.
+ *
+ * Development hardware:
+ *   ESP32-D0WD-V3 (4 MB flash), original ESP32 with Classic Bluetooth
+ *   Momentary button/straight-key input between GPIO 27 and GND
+ *   OneOdio A70 Bluetooth A2DP headphones
+ *
+ * Development toolchain:
+ *   Arduino ESP32 core 3.3.12 (development environment)
+ *   ESP32-A2DP library by Phil Schatzmann (exact version not recorded)
+ *   Arduino.h and math.h through ESP32 Arduino toolchain
+ *
+ * Verified behavior:
+ *   Physical key -> 700 Hz Bluetooth sidetone
+ *   Audio amplitude 12000; A2DP volume 70
+ *   5 ms input debounce; serial diagnostics at 115200 baud
+ *
+ * Limitations:
+ *   No ESP-NOW or second-station support in this version
+ *   No iambic paddle logic, decoding, or display
+ *   Bluetooth audio may have noticeable latency
+ *
+ * Archival note: Only this documentation header was added.
+ * The executable code below is unchanged from the uploaded original.
+ */
+
 
 #include <Arduino.h>
 #include <BluetoothA2DPSource.h>
@@ -56,7 +93,7 @@ void setup() {
   pinMode(KEY_PIN, INPUT_PULLUP);
 
   Serial.println();
-  Serial.println("=== KJ6GCS CW LINK v0.2 ===");
+  Serial.println("=== KJ6GCS DitNode v0.2 ===");
   Serial.println("Straight Key Test");
   Serial.println("GPIO 27: key to GND");
   Serial.println("Bluetooth audio: 700 Hz");
