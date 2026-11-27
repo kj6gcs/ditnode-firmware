@@ -26,28 +26,28 @@ The long-term goal is to offer DitNode as both a DIY hardware kit and a fully as
 
 ## ![Latest Development Milestone](docs/assets/headings/latest-development-milestone.svg)
 
-**v0.5.0-alpha — Hardware Rev 0.1 | November 25, 2026**
+**v0.6.0-alpha — Hardware Rev 0.1 | November 27, 2026**
 
-DitNode has successfully completed its first integrated soldered hardware test. The ESP32, wired audio DAC, OLED display, physical CW inputs, and W5500 Ethernet interface are operating together on one prototype.
+Two soldered DitNode prototypes now operate together over Ethernet. The maintainer reports successful operation of the paired v0.6.0-alpha firmware and DitNode Connect v0.2.0-alpha. This builds on the validated v0.5.0-alpha wired hardware baseline and Diagnostic Rev 3 keyer development.
 
 | Area | Status |
 | --- | --- |
-| Local hardware integration | Passed |
-| Wired headphone sidetone | Passed — clean tone, configured for 600 Hz |
-| Straight key and dual-paddle input detection | Passed |
-| OLED status display | Passed |
-| Ethernet link and DHCP | Passed |
-| UDP listener | Initialized on port 7373 |
-| Automatic iambic keying | Planned |
-| Integrated two-node CW exchange | Pending validation |
+| Two Rev 0.1 assemblies | Operational |
+| Local keyer, headphone audio and OLED decoding | Demonstrated |
+| Straight and Iambic A/B modes, 5–40 WPM | Implemented; exhaustive mode testing pending |
+| Ethernet DHCP and UDP CW exchange (7373) | Demonstrated |
+| Remote headphone audio | Demonstrated |
+| Independent RX/TX decoding and OLED layout | Implemented; paired update reported working |
+| DitNode Connect RX/TX text and audio | Paired update reported working |
+| Sender WPM exchange and timestamp-based RX decoding | Implemented; detailed speed testing pending |
 | Public internet CW channels | Planned |
 
-The known-working firmware baseline is **Diagnostic Revision 2**. This is a hardware validation milestone, not a production-ready CW trainer.
+Current sketch: `DitNode_v060/DitNode_v060.ino`. Use [DitNode Connect](https://github.com/kj6gcs/ditnode-connect) v0.2.0-alpha for the complete RX/TX browser interface. Both nodes must use the new firmware because its `DITNODE2` packet format is incompatible with Rev 3.
 
-- [View the v0.5.0-alpha prerelease](../../releases/tag/v0.5.0-alpha)
-- Hardware assembly notes, wiring diagrams, and the validation history are archived with Hardware Rev 0.1 in the repository's previous-model documentation.
+- [Previous v0.5.0-alpha prerelease](../../releases/tag/v0.5.0-alpha)
+- [Hardware Rev 0.1 assembly and validation documentation](https://github.com/kj6gcs/ditnode-hardware)
 
-Earlier Bluetooth and ESP-NOW experiments remain part of the project's development history.
+Earlier Bluetooth and ESP-NOW experiments remain part of the project's development history. This remains early alpha software; no new PCB or hardware revision is required.
 
 ## ![Project Goals](docs/assets/headings/project-goals.svg)
 
@@ -64,7 +64,7 @@ The intention is to build a platform that can evolve without requiring users to 
 
 ## ![Current Hardware Prototype](docs/assets/headings/current-hardware-prototype.svg)
 
-The current prototype is a soldered, socketed assembly on an ElectroCookie prototyping board. It replaces the earlier solderless breadboard arrangement for the integrated wired test.
+The two current prototypes use a soldered, socketed assembly on an ElectroCookie prototyping board. It replaces the earlier solderless breadboard arrangement for the integrated wired test.
 
 | Component | Description |
 | --- | --- |
@@ -114,8 +114,8 @@ DitNode firmware uses the Arduino framework and Espressif's ESP32 board support 
 | v0.3.0-alpha | ESP-NOW peer discovery and key event exchange | Demonstrated |
 | v0.4.0-alpha | Combined ESP-NOW and Bluetooth audio experimentation | Experimental |
 | v0.5.0-alpha | Rev 0.1 soldered wired hardware integration, Diagnostic Revision 2 | Local hardware validated |
-| Future | Timed iambic keyer and configurable operating modes | Planned |
-| Future | Integrated two-node Ethernet CW communication | Pending validation |
+| Diagnostic Rev 3 / Rev 3 Connect | Timed keyer, local decoder and USB audio telemetry | Demonstrated |
+| v0.6.0-alpha | Integrated Ethernet CW, independent RX/TX decoders, paired Connect v0.2.0-alpha | Maintainer reports working |
 | Future | On-device menus and training interface | Planned |
 | Future | Internet-connected CW channels and external transceiver integration | Concept |
 
@@ -123,25 +123,27 @@ Version numbers describe development snapshots, not stable releases.
 
 ### ![Features Demonstrated](docs/assets/headings/features-demonstrated.svg)
 
-- Straight key and independent or simultaneous dual-paddle input detection.
-- Clean wired headphone sidetone with a programmed 600 Hz tone and 44.1 kHz, 16-bit stereo audio configuration.
-- Shared I2C communication with the display and audio DAC, and I2S audio output.
-- OLED display of device, audio, network and keying status.
-- Ethernet link, DHCP address assignment and UDP listener startup on the integrated prototype.
-- Bidirectional UDP communication in earlier standalone Ethernet tests.
-- Bluetooth audio and ESP-NOW key event exchange in earlier wireless prototypes.
-- Serial diagnostics for hardware initialization and key events.
+- Physical straight key and dual-paddle input; automatic keyer with selectable Straight, Iambic A and Iambic B modes.
+- Configurable 5–40 WPM, default 13 WPM; clean wired headphone sidetone configured for 600 Hz, 44.1 kHz, 16-bit stereo.
+- Shared I2C OLED/DAC and I2S audio output.
+- Separate local TX and remote RX Morse decoding, expanded punctuation and rolling 63-character buffers per direction.
+- Eight-row OLED: two status rows, RX sequence and three received text rows, TX sequence and one transmitted text row.
+- Ethernet DHCP and local UDP key-state exchange, with sender timestamps and configured WPM in the new packet format.
+- USB serial configuration, diagnostics and independent RX/TX text, status and keying telemetry for DitNode Connect.
+- Earlier Bluetooth audio and ESP-NOW key event exchange experiments.
+
+The maintainer reports the paired software working; individual edge cases and measured timing remain to be characterized.
 
 ### ![Known Limitations](docs/assets/headings/known-limitations.svg)
 
-- In Diagnostic Revision 2, either paddle produces a continuous tone while held; automatic dit/dah timing and Iambic A/B are not implemented.
-- Integrated LAN peer discovery and key-state exchange are implemented experimentally but have not yet been validated between two integrated nodes.
-- UDP key-state transport may miss short events or distort timing; reliable event delivery and recovery remain development goals.
-- Long-duration idle stability, audio latency, and measured timing accuracy have not yet been fully characterized.
-- Bluetooth and ESP-NOW are not integrated into the current wired baseline; compatibility and reliability remain development areas.
-- On-device menus, configurable CW settings, and public internet services are not yet implemented.
+- `DITNODE2` UDP packets are incompatible with Rev 3; update both peers. Current LAN implementation supports one peer and is not a reliable delivery protocol.
+- Lost UDP transitions may lose Morse elements; heartbeat/timeout restore tone state, not missing characters. Hardware RX audio follows packet arrival timing without a jitter buffer.
+- RX decoding uses sender timestamps and configured WPM, not adaptive straight-key speed estimation.
+- RX and TX text buffers retain only 63 characters each. Selectable prosign modes and persistent settings are not yet implemented.
+- Exhaustive Iambic A/B squeeze behavior, mixed-speed decoding, packet loss recovery, long-duration stability and measured end-to-end latency remain testing goals.
+- Bluetooth and ESP-NOW are not enabled in the current wired baseline. On-device menus, browser-originated CW keying and public internet services remain planned.
 
-The complete end-to-end communication and training experience has not reached a stable, production-ready state.
+The complete system remains experimental, not production-ready.
 
 ## ![Planned Features and Roadmap](docs/assets/headings/planned-features-and-roadmap.svg)
 
@@ -150,25 +152,27 @@ These are development goals rather than guaranteed functionality or release comm
 ### ![Phase 1 — Core Hardware and CW Functionality](docs/assets/headings/phase-1-core-hardware-and-cw-functionality.svg)
 
 - [x] Integrated wired audio, physical key inputs, OLED and Ethernet on Rev 0.1.
-- [ ] Automatic iambic keyer with A/B modes and selectable straight key mode.
-- [ ] Configurable CW speed (initial target: 15 WPM), element spacing and paddle reversal.
+- [x] Automatic iambic keyer with A/B modes and selectable straight key mode.
+- [x] Configurable CW speed (5–40 WPM, default 13 WPM).
+- [ ] Adjustable element spacing and paddle reversal.
 - [ ] Adjustable sidetone frequency and volume where supported.
-- [ ] Standalone Morse practice and timing validation.
+- [x] Standalone Morse practice and local decoding.
+- [ ] Detailed timing and mode validation.
 
 ### ![Phase 2 — Direct Device-to-Device Communication](docs/assets/headings/phase-2-direct-device-to-device-communication.svg)
 
-- Assemble and validate the second soldered prototype.
-- Validate automatic peer discovery and bidirectional Ethernet CW exchange.
-- Transmit generated CW keying events rather than raw paddle states.
-- Improve timing, recovery, reconnect behavior and device identification.
-- Revisit ESP-NOW and Bluetooth audio integration as selectable options.
+- [x] Assemble and operate the second soldered prototype.
+- [x] Demonstrate local Ethernet CW exchange between integrated nodes.
+- [x] Transmit generated CW keying events with sender timing and WPM.
+- [ ] Improve timing, recovery, reconnect behavior and device identification.
+- [ ] Revisit ESP-NOW and Bluetooth audio integration as selectable options.
 
 ### ![Phase 3 — Display and Training Interface](docs/assets/headings/phase-3-display-and-training-interface.svg)
 
 - On-device menu navigation and configuration controls; OLED status display is already operational.
-- CW speed and operating mode configuration.
+- CW speed and operating mode configuration via serial and Connect are implemented; on-device controls remain planned.
 - Character, word, and callsign practice.
-- Optional Morse decoding, visual feedback, exercises and progress indicators.
+- Independent RX/TX decoding and visual feedback are implemented; exercises, reference charts and progress indicators remain planned.
 
 ### ![Phase 4 — Networked CW Communication](docs/assets/headings/phase-4-networked-cw-communication.svg)
 
@@ -222,9 +226,13 @@ Adafruit TLV320 I2S 1.0.0 and Adafruit BusIO 1.17.4 were used during development
 3. Install the libraries applicable to the desired sketch using Library Manager, or the library's documented installation procedure.
 4. For Rev 0.1, consult the archived wiring documentation, verify all connections with power disconnected, and check power rail voltages before installing peripherals.
 5. Connect the ESP32 by USB, select **ESP32 Dev Module** and the correct serial port.
-6. Open the archived `DitNode_Integrated_Hardware_Test` sketch (Diagnostic Revision 2) for the validated wired baseline, compile and upload.
+6. Open `DitNode_v060/DitNode_v060.ino`, compile and upload. For Ethernet exchange, flash both devices with the same new firmware. Preserve older sketches for rollback.
 7. Open Serial Monitor at **115200 baud**. Confirm DAC configuration, OLED initialization and input task startup; connect Ethernet to a DHCP-enabled LAN and verify the IP address and UDP listener.
-8. Test the key inputs and headphone sidetone at a safe volume.
+8. Test local keying, TX decoding and headphone sidetone at a safe volume.
+9. Connect both devices to the same LAN and send E, T, S, O and CQ in each direction. Check RX OLED and remote headphones.
+10. Close Serial Monitor and connect using [DitNode Connect v0.2.0-alpha](https://github.com/kj6gcs/ditnode-connect). Enable audio and verify independent RX/TX text and volume controls. Test different configured speeds and disconnect recovery before relying on the setup.
+
+Serial commands (115200 baud, newline-terminated): `a`, `b`, `straight`, `wpm 13` (5–40), `clear`. Settings are not persisted.
 
 Earlier sketches have different hardware requirements and may use different pin assignments or serial settings. Consult the selected sketch before connecting hardware.
 
@@ -234,7 +242,7 @@ Earlier sketches have different hardware requirements and may use different pin 
 
 DitNode is being developed around the idea that Morse keying, audio output, and communications transport should remain logically separate.
 
-The intended architecture includes:
+The current wired implementation exchanges generated CW keying states, sender timestamps and configured WPM using `DITNODE2` UDP broadcasts on port 7373. RX decoding is independent of TX decoding. USB telemetry carries both paths to DitNode Connect, which recreates audio using Web Audio. The following broader modular architecture remains the design goal:
 
 **Input and User Interface**
 
@@ -335,12 +343,18 @@ Developers and distributors are responsible for complying with the licenses of a
 
 ### ![Copyright](docs/assets/headings/copyright.svg)
 
+**Development credits:** Robby Wideman (KJ6GCS) — project creator, maintainer, hardware assembly and testing; N0VA (ChatGPT by OpenAI) — AI-assisted software development and documentation.
+
 Copyright © 2026 Robby Wideman (KJ6GCS).
 
 All rights reserved except as expressly granted under the applicable licenses.
 
 ## ![Project Links](docs/assets/headings/project-links.svg)
 
+- **DitNode Connect (MIT):** https://github.com/kj6gcs/ditnode-connect
+- **DitNode Hardware (DCHL):** https://github.com/kj6gcs/ditnode-hardware
+- **DitNode project page:** https://kj6gcs.com/ditnode
+- **Development playlist:** https://www.youtube.com/playlist?list=PLRx7VALJ_Tkg
 - **Website:** https://kj6gcs.com
 - **YouTube:** https://www.youtube.com/@kj6gcs
 - **QRZ:** https://www.qrz.com/db/KJ6GCS
@@ -363,4 +377,4 @@ No warranty or guarantee of suitability for a particular purpose is provided. Re
 
 **73 de KJ6GCS**
 
-> ##### Last updated November 25, 2026
+> ##### Last updated November 27, 2026
