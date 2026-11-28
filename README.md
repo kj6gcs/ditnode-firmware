@@ -26,9 +26,9 @@ The long-term goal is to offer DitNode as both a DIY hardware kit and a fully as
 
 ## ![Latest Development Milestone](docs/assets/headings/latest-development-milestone.svg)
 
-**v0.6.0-alpha — Hardware Rev 0.1 | November 27, 2026**
+**v0.7.0-alpha — Hardware Rev 0.1 + CTRL1 | November 27, 2026**
 
-Two soldered DitNode prototypes now operate together over Ethernet. The maintainer reports successful operation of the paired v0.6.0-alpha firmware and DitNode Connect v0.2.0-alpha. This builds on the validated v0.5.0-alpha wired hardware baseline and Diagnostic Rev 3 keyer development.
+Two soldered DitNode prototypes operate together over Ethernet. Alpha Seven adds a validated four-button CTRL1 interface, scrolling OLED settings, persistent configuration and independently adjustable headphone RX/TX tones. The maintainer reports all adjustable-tone release checks passed with DitNode Connect v0.3.0-alpha. This builds on the working Alpha Six Ethernet and independent RX/TX decoding baseline.
 
 | Area | Status |
 | --- | --- |
@@ -40,10 +40,14 @@ Two soldered DitNode prototypes now operate together over Ethernet. The maintain
 | Independent RX/TX decoding and OLED layout | Implemented; paired update reported working |
 | DitNode Connect RX/TX text and audio | Paired update reported working |
 | Sender WPM exchange and timestamp-based RX decoding | Implemented; detailed speed testing pending |
-| Public internet CW channels | Planned |
+| CTRL1 buttons and scrolling settings menu | Maintainer validated |
+| Persistent WPM, keyer mode, reversal and tones | Maintainer validated |
+| Independent RX/TX headphone tones and local previews | Maintainer validated |
+| Wi-Fi and public internet CW channels | Planned |
 
-Current sketch: `DitNode_v060/DitNode_v060.ino`. Use [DitNode Connect](https://github.com/kj6gcs/ditnode-connect) v0.2.0-alpha for the complete RX/TX browser interface. Both nodes must use the new firmware because its `DITNODE2` packet format is incompatible with Rev 3.
+Current sketch: `DitNode_v070/DitNode_v070.ino`. Use [DitNode Connect](https://github.com/kj6gcs/ditnode-connect) v0.3.0-alpha for adjustable computer and device tones. Alpha Seven retains Alpha Six’s `DITNODE2` Ethernet format and existing USB telemetry; Rev 3 is incompatible with that LAN protocol. Disable `CTRL1_ENABLED` on boards without the external button pull-ups.
 
+- [Previous v0.6.0-alpha prerelease](../../releases/tag/v0.6.0-alpha)
 - [Previous v0.5.0-alpha prerelease](../../releases/tag/v0.5.0-alpha)
 - [Hardware Rev 0.1 assembly and validation documentation](https://github.com/kj6gcs/ditnode-hardware)
 
@@ -76,6 +80,7 @@ The two current prototypes use a soldered, socketed assembly on an ElectroCookie
 | Morse input | 3.5 mm TRS jack for straight key or dual paddles |
 | Prototyping | Soldered ElectroCookie board with removable modules |
 | Power | USB-powered ESP32; common ground, separate 5 V and 3.3 V distribution |
+| Optional CTRL1 | Four normally open SPST momentary buttons and four 10 kΩ external pull-ups |
 
 ### ![Hardware Interface Summary](docs/assets/headings/hardware-interface-summary.svg)
 
@@ -88,19 +93,33 @@ The two current prototypes use a soldered, socketed assembly on an ElectroCookie
 | I2S audio | BCLK: 26; WSEL: 25; DOUT: 27 |
 | Ethernet SPI | SCLK: 18; MISO: 19; MOSI: 23; CS: 5 |
 | Ethernet control | Reset: 32; interrupt: 33 |
+| CTRL1 | UP: 34; DOWN: 35; MENU: 36 (VP); OK: 39 (VN) |
+
+**CTRL1 wiring (component-side coordinates):**
+
+| Header | Connection | Wire color |
+| --- | --- | --- |
+| I32 | Common GND via H32 or J32 to GND rail | Black |
+| I33 | 3.3 V via H33 to lower positive rail; unused at button panel | Yellow |
+| I34 | UP via H34 to J12 | White |
+| I35 | DOWN via H35 to J11 | White |
+| I36 | MENU via H36 to J14 | White |
+| I37 | OK via H37 to J13 | White |
+
+Each signal requires its own 10 kΩ resistor to the 3.3 V strip (F33–J33); use separate available pads or insulated extensions. Each normally open switch connects its signal to common ground when pressed. GPIO34/35/36/39 have no internal pull-ups; do not connect them to 5 V. The CTRL1 harness uses five conductors for the mechanical buttons. Verify resistance, continuity and powered HIGH/LOW levels before use.
 
 For exact soldering coordinates, harness colors, and continuity checks, consult the archived Rev 0.1 wiring documentation rather than treating this summary as a complete assembly guide.
 
 
 ### ![Current Wiring and Assembly Layout](docs/assets/headings/current-wiring-and-assembly-layout.svg)
 
-The following layout documents the validated Hardware Rev 0.1 assembly, including the corrected DAC reset and I2S connections. Optional expansion headers shown in the layout are proposed, not validated.
+The following layout documents the validated Hardware Rev 0.1 assembly, including the corrected DAC reset and I2S connections. Optional expansion headers shown in the layout are proposed, not validated. The updated drawing includes the validated CTRL1 header and its soldering coordinates; use the CTRL1 table above for the button harness and pull-up details.
 
-[![DitNode Rev 0.1 wiring and assembly layout](docs/assets/wiring-layout.png)](docs/assets/wiring-layout.png)
+[![DitNode Rev 0.1 + CTRL1 wiring and assembly layout](docs/assets/wiring-layout.png)](docs/assets/wiring-layout.png)
 
 [Full-resolution PNG](docs/assets/wiring-layout.png) · [Scalable SVG](docs/assets/wiring-layout.svg)
 
-The prototype is not a finalized PCB design. Future revisions may incorporate dedicated boards, power management, battery operation, controls, and enclosures. Earlier wireless prototypes used Bluetooth Classic A2DP and ESP-NOW; those transports are not enabled in the current integrated wired sketch.
+The prototype is not a finalized PCB design. Future revisions may incorporate dedicated boards, power management, battery operation, additional controls, and enclosures. The four-button CTRL1 controls are already implemented and validated. Earlier wireless prototypes used Bluetooth Classic A2DP and ESP-NOW; those transports are not enabled in the current integrated wired sketch.
 
 ## ![Firmware Development Status](docs/assets/headings/firmware-development-status.svg)
 
@@ -116,7 +135,8 @@ DitNode firmware uses the Arduino framework and Espressif's ESP32 board support 
 | v0.5.0-alpha | Rev 0.1 soldered wired hardware integration, Diagnostic Revision 2 | Local hardware validated |
 | Diagnostic Rev 3 / Rev 3 Connect | Timed keyer, local decoder and USB audio telemetry | Demonstrated |
 | v0.6.0-alpha | Integrated Ethernet CW, independent RX/TX decoders, paired Connect v0.2.0-alpha | Maintainer reports working |
-| Future | On-device menus and training interface | Planned |
+| v0.7.0-alpha | CTRL1, persistent settings, independent RX/TX tones, Connect v0.3.0-alpha | Maintainer validated |
+| Future | Wi-Fi networking and training exercises | Planned |
 | Future | Internet-connected CW channels and external transceiver integration | Concept |
 
 Version numbers describe development snapshots, not stable releases.
@@ -124,12 +144,15 @@ Version numbers describe development snapshots, not stable releases.
 ### ![Features Demonstrated](docs/assets/headings/features-demonstrated.svg)
 
 - Physical straight key and dual-paddle input; automatic keyer with selectable Straight, Iambic A and Iambic B modes.
-- Configurable 5–40 WPM, default 13 WPM; clean wired headphone sidetone configured for 600 Hz, 44.1 kHz, 16-bit stereo.
+- Configurable 5–40 WPM, default 13 WPM; clean wired headphone audio with independent 300–1,000 Hz RX/TX tones (600 Hz defaults), 44.1 kHz, 16-bit stereo.
 - Shared I2C OLED/DAC and I2S audio output.
 - Separate local TX and remote RX Morse decoding, expanded punctuation and rolling 63-character buffers per direction.
 - Eight-row OLED: two status rows, RX sequence and three received text rows, TX sequence and one transmitted text row.
 - Ethernet DHCP and local UDP key-state exchange, with sender timestamps and configured WPM in the new packet format.
 - USB serial configuration, diagnostics and independent RX/TX text, status and keying telemetry for DitNode Connect.
+- Four-button CTRL1 interface: UP/DOWN adjust WPM, OK cycles keyer mode, MENU opens settings. In the menu, UP/DOWN navigate or adjust, OK selects or finishes editing, MENU returns. Holding UP/DOWN repeats adjustments.
+- Scrolling settings menu includes speed, mode, paddle reversal, TX and RX tone (25 Hz menu steps), and exit. Tone edits preview locally for 350 ms when idle; CW activity cancels the preview.
+- Preferences/NVS stores WPM, mode, reversal and both tones after approximately 1.5 seconds without changes while idle.
 - Earlier Bluetooth audio and ESP-NOW key event exchange experiments.
 
 The maintainer reports the paired software working; individual edge cases and measured timing remain to be characterized.
@@ -139,23 +162,26 @@ The maintainer reports the paired software working; individual edge cases and me
 - `DITNODE2` UDP packets are incompatible with Rev 3; update both peers. Current LAN implementation supports one peer and is not a reliable delivery protocol.
 - Lost UDP transitions may lose Morse elements; heartbeat/timeout restore tone state, not missing characters. Hardware RX audio follows packet arrival timing without a jitter buffer.
 - RX decoding uses sender timestamps and configured WPM, not adaptive straight-key speed estimation.
-- RX and TX text buffers retain only 63 characters each. Selectable prosign modes and persistent settings are not yet implemented.
+- RX and TX text buffers retain only 63 characters each. Selectable prosign modes remain unimplemented.
 - Exhaustive Iambic A/B squeeze behavior, mixed-speed decoding, packet loss recovery, long-duration stability and measured end-to-end latency remain testing goals.
-- Bluetooth and ESP-NOW are not enabled in the current wired baseline. On-device menus, browser-originated CW keying and public internet services remain planned.
+- Bluetooth and ESP-NOW are not enabled in the current wired baseline. Wi-Fi, browser-originated CW keying and public internet services remain planned.
 
 The complete system remains experimental, not production-ready.
 
 ## ![Planned Features and Roadmap](docs/assets/headings/planned-features-and-roadmap.svg)
 
-These are development goals rather than guaranteed functionality or release commitments. The order may change as testing progresses.
+**Implemented milestones and remaining development goals**
+
+This roadmap records completed milestones as well as future development goals. Checked items are implemented; unchecked items remain planned or require further validation. Alpha Seven implements and validates the physical CTRL1 controls, scrolling OLED settings menu, persistent configuration and adjustable RX/TX tones. Future goals are not release commitments.
 
 ### ![Phase 1 — Core Hardware and CW Functionality](docs/assets/headings/phase-1-core-hardware-and-cw-functionality.svg)
 
 - [x] Integrated wired audio, physical key inputs, OLED and Ethernet on Rev 0.1.
 - [x] Automatic iambic keyer with A/B modes and selectable straight key mode.
 - [x] Configurable CW speed (5–40 WPM, default 13 WPM).
-- [ ] Adjustable element spacing and paddle reversal.
-- [ ] Adjustable sidetone frequency and volume where supported.
+- [x] Paddle reversal.
+- [x] Independent adjustable RX/TX tone frequencies.
+- [ ] Adjustable element spacing and physical headphone volume controls.
 - [x] Standalone Morse practice and local decoding.
 - [ ] Detailed timing and mode validation.
 
@@ -169,14 +195,17 @@ These are development goals rather than guaranteed functionality or release comm
 
 ### ![Phase 3 — Display and Training Interface](docs/assets/headings/phase-3-display-and-training-interface.svg)
 
-- On-device menu navigation and configuration controls; OLED status display is already operational.
-- CW speed and operating mode configuration via serial and Connect are implemented; on-device controls remain planned.
-- Character, word, and callsign practice.
-- Independent RX/TX decoding and visual feedback are implemented; exercises, reference charts and progress indicators remain planned.
+- [x] On-device menu navigation and four-button configuration controls.
+- [x] CW speed and operating mode configuration via buttons, serial and Connect.
+- [x] Persistent configuration and independent RX/TX tones.
+- [ ] Dedicated character, word, and callsign training exercises.
+- [x] Independent RX/TX decoding and visual feedback.
+- [ ] Reference charts and training progress indicators.
 
 ### ![Phase 4 — Networked CW Communication](docs/assets/headings/phase-4-networked-cw-communication.svg)
 
-- Wi-Fi and Ethernet transport options.
+- [x] Wired Ethernet transport.
+- [ ] Wi-Fi transport, automatic Ethernet/Wi-Fi selection and browser-assisted provisioning.
 - Internet-based communication through a server or relay.
 - Virtual CW channels or bands with multiple operators and on-device channel selection.
 - Potential interoperability with compatible CW communication services.
@@ -186,8 +215,9 @@ Internet-based channels would exchange Morse keying information rather than tran
 ### ![Phase 5 — Hardware Expansion](docs/assets/headings/phase-5-hardware-expansion.svg)
 
 - Dedicated DitNode PCB design and published schematics, Gerbers and fabrication files.
-- Modular controls and key connections, portable and battery-powered configurations.
-- 3D-printable enclosures and accessories.
+- [x] Modular CTRL1 controls and physical key connections.
+- [ ] Portable and battery-powered configurations.
+- 3D-printable enclosures and accessories; Rev 0.1B mounting tray prototyped, final enclosure fit and W5500 carrier still in development.
 - DIY kits and preassembled hardware options.
 
 ### ![Future Possibilities](docs/assets/headings/future-possibilities.svg)
@@ -226,13 +256,13 @@ Adafruit TLV320 I2S 1.0.0 and Adafruit BusIO 1.17.4 were used during development
 3. Install the libraries applicable to the desired sketch using Library Manager, or the library's documented installation procedure.
 4. For Rev 0.1, consult the archived wiring documentation, verify all connections with power disconnected, and check power rail voltages before installing peripherals.
 5. Connect the ESP32 by USB, select **ESP32 Dev Module** and the correct serial port.
-6. Open `DitNode_v060/DitNode_v060.ino`, compile and upload. For Ethernet exchange, flash both devices with the same new firmware. Preserve older sketches for rollback.
+6. Open `DitNode_v070/DitNode_v070.ino`, compile and upload. Set `constexpr bool CTRL1_ENABLED=false;` on boards without CTRL1 pull-ups before compiling. Alpha Six and Seven share the Ethernet packet format. Preserve older sketches for rollback.
 7. Open Serial Monitor at **115200 baud**. Confirm DAC configuration, OLED initialization and input task startup; connect Ethernet to a DHCP-enabled LAN and verify the IP address and UDP listener.
 8. Test local keying, TX decoding and headphone sidetone at a safe volume.
 9. Connect both devices to the same LAN and send E, T, S, O and CQ in each direction. Check RX OLED and remote headphones.
-10. Close Serial Monitor and connect using [DitNode Connect v0.2.0-alpha](https://github.com/kj6gcs/ditnode-connect). Enable audio and verify independent RX/TX text and volume controls. Test different configured speeds and disconnect recovery before relying on the setup.
+10. Close Serial Monitor and connect using [DitNode Connect v0.3.0-alpha](https://github.com/kj6gcs/ditnode-connect). Enable audio and verify independent RX/TX text, volume and frequency controls. Test the physical buttons, menu, tone previews and settings retention after reboot. Test different configured speeds and disconnect recovery before relying on the setup.
 
-Serial commands (115200 baud, newline-terminated): `a`, `b`, `straight`, `wpm 13` (5–40), `clear`. Settings are not persisted.
+Serial commands (115200 baud, newline-terminated): `a`, `b`, `straight`, `wpm 13` (5–40), `clear`, `txtone 700`, `rxtone 500`, `testtone 550`. Tone commands accept 300–1,000 Hz. Test tones are local only. Settings persist after an idle save.
 
 Earlier sketches have different hardware requirements and may use different pin assignments or serial settings. Consult the selected sketch before connecting hardware.
 
@@ -242,7 +272,7 @@ Earlier sketches have different hardware requirements and may use different pin 
 
 DitNode is being developed around the idea that Morse keying, audio output, and communications transport should remain logically separate.
 
-The current wired implementation exchanges generated CW keying states, sender timestamps and configured WPM using `DITNODE2` UDP broadcasts on port 7373. RX decoding is independent of TX decoding. USB telemetry carries both paths to DitNode Connect, which recreates audio using Web Audio. The following broader modular architecture remains the design goal:
+The current wired implementation exchanges generated CW keying states, sender timestamps and configured WPM using `DITNODE2` UDP broadcasts on port 7373. RX decoding is independent of TX decoding. USB telemetry carries both paths to DitNode Connect, which recreates audio using Web Audio. Alpha Seven adds `[TONES] TX RX` telemetry without changing existing messages or the Ethernet packet format. Local settings and headphone pitch do not alter CW timing. The following broader modular architecture remains the design goal:
 
 **Input and User Interface**
 
