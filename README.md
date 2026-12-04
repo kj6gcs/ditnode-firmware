@@ -26,7 +26,7 @@ The long-term goal is to offer DitNode as both a DIY hardware kit and a fully as
 
 ## ![Latest Development Milestone](docs/assets/headings/latest-development-milestone.svg)
 
-**v0.7.0-alpha — Academy Phase 3 preview | Hardware Rev 0.1 + CTRL1 | December 4, 2026**
+**v0.7.0-alpha — Academy Phase 4 preview | Hardware Rev 0.1 + CTRL1 | December 4, 2026**
 
 Two soldered DitNode prototypes operate together over Ethernet. Alpha Seven adds a validated four-button CTRL1 interface, scrolling OLED settings, persistent configuration and independently adjustable headphone RX/TX tones. The maintainer reports all adjustable-tone release checks passed with DitNode Connect v0.3.0-alpha. This builds on the working Alpha Six Ethernet and independent RX/TX decoding baseline.
 
@@ -46,15 +46,16 @@ Two soldered DitNode prototypes operate together over Ethernet. Alpha Seven adds
 | Memory diagnostics (firmware + Connect development preview) | Maintainer validated |
 | Academy Phase 1–2: training engine and character sending | Core functionality demonstrated; two-node practice isolation passed |
 | Academy Phase 3: character receiving and Morse playback | Functional tests passed; reliability checks pending |
+| Academy Phase 4: Echo Trainer | 25 of 28 hardware checks passed; three reliability checks pending |
 | Wi-Fi and public internet CW channels | Planned |
 
-Current development sketch: `DitNode_Academy_Phase3/DitNode_Academy_Phase3.ino`, with `Academy.h` and `MorsePlayback.h` in the same directory. Pair with [DitNode Connect](https://github.com/kj6gcs/ditnode-connect) v0.3.0-alpha **Academy Phase 3 preview**. Both applications retain their existing internal version identifiers. Earlier Alpha Seven, memory diagnostics and Academy Phase 2 sketches are rollback baselines. Alpha Seven retains Alpha Six’s `DITNODE2` Ethernet format; Rev 3 is incompatible with that LAN protocol. Disable `CTRL1_ENABLED` on boards without the external button pull-ups.
+Current development sketch: `DitNode_Academy_Phase4/DitNode_Academy_Phase4.ino`, with `Academy.h` and `MorsePlayback.h` in the same directory. Pair with [DitNode Connect](https://github.com/kj6gcs/ditnode-connect) v0.3.0-alpha **Academy Phase 4 preview**. Both applications retain their existing internal version identifiers. Earlier Alpha Seven, memory diagnostics and Academy Phase 2/3 sketches are rollback baselines. Alpha Seven retains Alpha Six’s `DITNODE2` Ethernet format; Rev 3 is incompatible with that LAN protocol. Disable `CTRL1_ENABLED` on boards without the external button pull-ups.
 
 - [Previous v0.6.0-alpha prerelease](../../releases/tag/v0.6.0-alpha)
 - [Previous v0.5.0-alpha prerelease](../../releases/tag/v0.5.0-alpha)
 - [Hardware Rev 0.1 assembly and validation documentation](https://github.com/kj6gcs/ditnode-hardware)
 
-**Development update — Academy Phase 3:** Firmware-resident character sending and receiving are implemented, with ten randomized A–Z prompts, automatic scoring, optional browser hints and standalone OLED/CTRL1 controls. Phase 2 practice isolation was demonstrated between two physical nodes. The maintainer reports Phase 3 functional checks passed, including the existing keyer, receiving and standalone interfaces. The second node was not connected during Phase 3 testing; the final reliability group remains open. Echo Trainer is the next development goal.
+**Development update — Academy Phase 4:** Character sending, receiving and Echo Trainer are implemented as ten-question A–Z sessions. Echo combines sample-timed hidden Morse prompts with physical-key answers, scoring and automatic progression. The maintainer reports 25 of 28 hardware checks passed, including standalone operation, playback at 5/40 WPM, straight key and Iambic A/B, early/stale answer rejection, replay and browser reconnection. Local WPM adjustment through Connect and CTRL1 was confirmed; the RX speed indicator is independent. The three remaining checks are two-node practice isolation, Ethernet recovery after practice and repeated memory snapshots. Phase 2 two-node isolation was demonstrated previously. Phase 5 expanded standalone training controls is next.
 
 Earlier Bluetooth and ESP-NOW experiments remain part of the project's development history. This remains early alpha software; no new PCB or hardware revision is required.
 
@@ -144,7 +145,8 @@ DitNode firmware uses the Arduino framework and Espressif's ESP32 board support 
 | Alpha Seven diagnostics preview | Firmware memory reporting and Connect System diagnostics | Maintainer validated |
 | Academy Phase 2 preview | Firmware training engine, character sending, local practice routing | Demonstrated; two-node isolation tested |
 | Academy Phase 3 preview | Sample-timed Morse playback, character receiving, OLED and Connect controls | Functional hardware tests passed; reliability pending |
-| Next development cycle | Echo Trainer | Planned |
+| Academy Phase 4 preview | Echo Trainer and per-question answer windows | 25/28 hardware checks passed |
+| Next development cycle | Expanded standalone training controls | Planned |
 | Future | Wi-Fi networking and additional training exercises | Planned |
 | Future | Internet-connected CW channels and external transceiver integration | Concept |
 
@@ -160,10 +162,10 @@ Version numbers describe development snapshots, not stable releases.
 - Ethernet DHCP and local UDP key-state exchange, with sender timestamps and configured WPM in the new packet format.
 - USB serial configuration, diagnostics and independent RX/TX text, status and keying telemetry for DitNode Connect.
 - Four-button CTRL1 interface: UP/DOWN adjust WPM, OK cycles keyer mode, MENU opens settings. In the menu, UP/DOWN navigate or adjust, OK selects or finishes editing, MENU returns. Holding UP/DOWN repeats adjustments.
-- Scrolling settings menu includes speed, mode, paddle reversal, TX and RX tone (25 Hz menu steps), character sending/receiving practice and exit. Tone edits preview locally for 350 ms when idle; CW activity cancels the preview.
+- Scrolling settings menu includes speed, mode, paddle reversal, TX and RX tone (25 Hz menu steps), character sending/receiving/Echo practice and exit. Tone edits preview locally for 350 ms when idle; CW activity cancels the preview.
 - Preferences/NVS stores WPM, mode, reversal and both tones after approximately 1.5 seconds without changes while idle.
 - Memory diagnostics preview: on-demand flash, sketch, heap, largest free block, PSRAM and uptime reporting through USB serial and Connect.
-- Academy: firmware-owned exercise discovery, ten-question A–Z sessions, scoring and local-only practice. Sending uses the physical CW decoder; receiving uses sample-timed playback and typed or CTRL1-selected answers.
+- Academy: firmware-owned exercise discovery, ten-question A–Z sessions, scoring and local-only practice. Sending uses the physical CW decoder; receiving uses sample-timed playback and typed or CTRL1-selected answers; Echo combines audible prompts with physical-key answers and per-question answer windows.
 - Earlier Bluetooth audio and ESP-NOW key event exchange experiments.
 
 The maintainer reports the paired software working; individual edge cases and measured timing remain to be characterized.
@@ -178,7 +180,7 @@ The maintainer reports the paired software working; individual edge cases and me
 - Bluetooth and ESP-NOW are not enabled in the current wired baseline. Wi-Fi, browser-originated CW keying and public internet services remain planned.
 
 - Academy sessions currently use A–Z and ten questions; scores are held in RAM. Configurable pools, session lengths, persistent progress and standalone RX hints are deferred. Farnsworth spacing is implemented in the playback engine but has no effective-speed control in the current single-character exercise.
-- Phase 3 two-node isolation, incoming CW muting, return-to-operate recovery, endpoint speed tests (5/40 WPM), reconnect/replay and repeated memory snapshots remain outstanding.
+- Phase 4 two-node practice isolation (including incoming CW muting), return-to-operate recovery and repeated memory snapshots remain outstanding. Phase 4 endpoint speed and reconnect/replay checks were reported passed.
 
 The complete system remains experimental, not production-ready.
 
@@ -197,7 +199,7 @@ The maintainer recorded the following measurements on the Alpha Seven diagnostic
 | Largest free block | 110,580 B | 110,580 B | 110,580 B |
 | PSRAM | Not detected | Not detected | Not detected |
 
-Phase 2 measurements were unchanged between 109 and 1,060 seconds. Phase 3 was measured at 631 seconds after extensive use: its sketch is 2,064 bytes larger than Phase 2 and 5,840 bytes (0.92%) larger than the pre-Academy baseline. The largest free block remains 108 KiB. Phase 3 currently has one reported measurement, not a longitudinal leak test. The update-space estimate is not a verified maximum application partition size. Check the Arduino compilation summary for the actual limit. These measurements support continued Academy development on the existing 4 MiB ESP32 without requiring additional storage.
+Phase 2 measurements were unchanged between 109 and 1,060 seconds. Phase 3 was measured at 631 seconds after extensive use: its sketch is 2,064 bytes larger than Phase 2 and 5,840 bytes (0.92%) larger than the pre-Academy baseline. The largest free block remains 108 KiB. Phase 3 currently has one reported measurement, not a longitudinal leak test. The update-space estimate is not a verified maximum application partition size. Check the Arduino compilation summary for the actual limit. No Phase 4 memory measurements have been reported yet. These measurements support continued Academy development on the existing 4 MiB ESP32 without requiring additional storage.
 
 
 ## ![Planned Features and Roadmap](docs/assets/headings/planned-features-and-roadmap.svg)
@@ -231,7 +233,8 @@ This roadmap records completed milestones as well as future development goals. C
 - [x] CW speed and operating mode configuration via buttons, serial and Connect.
 - [x] Persistent configuration and independent RX/TX tones.
 - [x] Dedicated character sending and receiving exercises.
-- [ ] Echo Trainer, word/group and callsign exercises.
+- [x] Echo Trainer (single-character prompts).
+- [ ] Word/group and callsign exercises.
 - [x] Independent RX/TX decoding and visual feedback.
 - [ ] Reference charts and training progress indicators.
 
@@ -246,15 +249,15 @@ Academy is the working name for the integrated CW training subsystem. Its phase 
 | 1 | Reusable firmware training engine, session lifecycle and local-only practice mode | Core functionality demonstrated |
 | 2 | Character sending: display a prompt, decode physical key input, validate and score | Core functionality demonstrated; Phase 2 LAN isolation passed |
 | 3 | Character receiving: generated Morse prompts and answer entry | Functional tests passed; reliability pending |
-| 4 | Echo trainer: hear and send back characters or words | Next |
-| 5 | Expanded standalone OLED/CTRL1 practice selection and controls | Basic TX/RX controls implemented; expansion planned |
+| 4 | Echo trainer: hear and send back characters | Functional tests passed; three reliability checks pending |
+| 5 | Expanded standalone OLED/CTRL1 practice selection and controls | Basic TX/RX/Echo controls implemented; next development phase |
 | 6 | Dedicated Connect Practice tab and expanded session controls | Basic Academy panel and discovery implemented; dedicated tab planned |
 | 7 | Persistent scores, progress tracking and adaptive learning | Planned |
 | 8 | Callsign recognition and simulated QSOs | Planned |
 
 Additional training goals include configurable session lengths, character sets, hint/repeat options, word and character-group practice, Koch-style progressive introduction and Farnsworth spacing. Exercise playback should use synthesized Morse rather than prerecorded audio. Practice keying and generated prompts must remain local and must not be transmitted as live Ethernet or future radio traffic. Normal operating mode and existing keyer settings should remain available when practice ends.
 
-The Phase 3 preview reuses `Academy.h` for session state and scoring, and `MorsePlayback.h` for bounded, sample-count playback plans using the existing alphabet and audio task. Generated prompts and practice keying stay out of the LAN transmission stream by design. The next increment combines playback and physical-key answers in Echo Trainer; final Phase 3 reliability testing remains open.
+The Phase 4 preview reuses `Academy.h` for session state and scoring and `MorsePlayback.h` for sample-count playback. Echo associates decoded characters with a per-question answer-window token captured at the first mark. Playback, replay and stop close the window; it reopens after playback, a guard interval and keyer idle. Only matching open-window answers are accepted. Generated prompts and practice keying remain local by design. Two-node verification remains pending for this build.
 
 ### ![Phase 4 — Networked CW Communication](docs/assets/headings/phase-4-networked-cw-communication.svg)
 
@@ -315,37 +318,38 @@ Adafruit TLV320 I2S 1.0.0 and Adafruit BusIO 1.17.4 were used during development
 3. Install the libraries applicable to the desired sketch using Library Manager, or the library's documented installation procedure.
 4. For Rev 0.1, consult the archived wiring documentation, verify all connections with power disconnected, and check power rail voltages before installing peripherals.
 5. Connect the ESP32 by USB, select **ESP32 Dev Module** and the correct serial port.
-6. Open `DitNode_Academy_Phase3/DitNode_Academy_Phase3.ino` with both headers alongside it, compile and upload. Set `constexpr bool CTRL1_ENABLED=false;` on boards without CTRL1 pull-ups before compiling. Alpha Six and Seven share the Ethernet packet format. Preserve older sketches for rollback.
+6. Open `DitNode_Academy_Phase4/DitNode_Academy_Phase4.ino` with both headers alongside it, compile and upload. Set `constexpr bool CTRL1_ENABLED=false;` on boards without CTRL1 pull-ups before compiling. Alpha Six and Seven share the Ethernet packet format. Preserve older sketches for rollback.
 7. Open Serial Monitor at **115200 baud**. Confirm DAC configuration, OLED initialization and input task startup; connect Ethernet to a DHCP-enabled LAN and verify the IP address and UDP listener.
 8. Test local keying, TX decoding and headphone sidetone at a safe volume.
 9. Connect both devices to the same LAN and send E, T, S, O and CQ in each direction. Check RX OLED and remote headphones.
-10. Close Serial Monitor and connect using [DitNode Connect v0.3.0-alpha Academy Phase 3 preview](https://github.com/kj6gcs/ditnode-connect). Enable audio and verify independent RX/TX text, volume and frequency controls. Test the physical buttons, menu, tone previews and settings retention after reboot. Test different configured speeds and disconnect recovery before relying on the setup.
+10. Close Serial Monitor and connect using [DitNode Connect v0.3.0-alpha Academy Phase 4 preview](https://github.com/kj6gcs/ditnode-connect). Enable audio and verify independent RX/TX text, volume and frequency controls. Test the physical buttons, menu, tone previews and settings retention after reboot. Test different configured speeds and disconnect recovery before relying on the setup.
 
 Serial commands (115200 baud, newline-terminated): `a`, `b`, `straight`, `wpm 13` (5–40), `clear`, `txtone 700`, `rxtone 500`, `testtone 550`. Tone commands accept 300–1,000 Hz. Test tones are local only. Settings persist after an idle save. The current Academy preview additionally accepts `system info` and reports `[SYSINFO]`; compatible Connect preview builds provide the System diagnostics panel. Record the compile-time program storage and dynamic memory summary when evaluating new features.
 
 ### Academy operation and validation
 
-Set keyer mode, WPM and RX/TX tones before starting a session. On the OLED, MENU opens settings; choose **Practice: Char TX** or **Practice: Char RX**. On Connect, select the firmware-discovered exercise in the DitNode Academy section.
+Set keyer mode, WPM and RX/TX tones before starting a session. On the OLED, MENU opens settings; choose **Practice: Char TX**, **Practice: Char RX** or **Practice: Echo**. On Connect, select the firmware-discovered exercise in the DitNode Academy section.
 
 | Exercise | Operation |
 | --- | --- |
 | Character sending (`char_tx`) | Send the displayed letter using the physical key. The existing decoder evaluates completed characters automatically. OK toggles the hint; MENU exits. |
 | Character receiving (`char_rx`) | Listen to automatic Morse prompts through the DAC or browser. In Connect, type A–Z and submit after playback; use Replay or Show hint as needed. Standalone: UP/DOWN select letters (hold to scroll); OK submits; short MENU replays; hold MENU about 800 ms to exit. At completion, short MENU exits. |
+| Echo trainer (`char_echo`) | Listen to the hidden prompt, wait for Send CW, then echo it using the physical key. Short MENU replays, hold MENU about 800 ms exits, OK toggles the hint; UP/DOWN unused. At completion, short MENU exits. No typed answers. |
 
-Both exercises have ten randomized A–Z questions. Exit explicitly before starting another session or changing keyer settings. Practice remains local after completion until exit. Browser audio must be enabled before playback; replay if reconnecting mid-prompt. The displayed standalone RX letter is the selected answer, not the hidden target.
+All three exercises have ten randomized A–Z questions. Exit explicitly before starting another session or changing keyer settings. Practice remains local after completion until exit. Browser audio must be enabled before playback; replay if reconnecting mid-prompt. The displayed standalone RX letter is the selected answer, not the hidden target.
 
 | USB command (115200 baud) | Purpose |
 | --- | --- |
 | `practice list` | Discover exercises |
-| `practice start char_tx` / `practice start char_rx` | Start exercise |
+| `practice start char_tx` / `practice start char_rx` / `practice start char_echo` | Start exercise |
 | `practice status` | Request session state |
 | `practice hint` | Toggle hint |
-| `practice repeat` | Replay RX prompt |
+| `practice repeat` | Replay RX or Echo prompt |
 | `practice answer 1 K` | Submit K for current RX question 1, after playback |
 | `practice stop` | Return to operate |
 | `system info` | Memory snapshot |
 
-Host tests are distributed in the Phase 3 package. With g++ and Node.js installed, run these from the extracted package root (the Connect test expects `connect/index.html` alongside the tests directory):
+Host tests are distributed in the Phase 4 package. With g++ and Node.js installed, run these from the extracted package root (the Connect test expects `connect/index.html` alongside the tests directory):
 
 ```bash
 g++ -std=c++11 tests/academy_test.cpp -o academy_test
@@ -355,7 +359,7 @@ g++ -std=c++11 tests/playback_test.cpp -o playback_test
 node tests/connect_test.cjs
 ```
 
-Use `.exe` output names on Windows. Host tests do not replace ESP32 or hardware testing. Phase 3 functional testing is reported passed by the maintainer; two-node reliability, 5/40 WPM playback, reconnect/replay and repeated memory measurements remain pending.
+Use `.exe` output names on Windows. Host tests do not replace ESP32 or hardware testing. Phase 4 host tests passed and the maintainer reports 25 of 28 hardware checks passed. Two-node isolation, Ethernet recovery and repeated memory measurements remain pending.
 
 Earlier sketches have different hardware requirements and may use different pin assignments or serial settings. Consult the selected sketch before connecting hardware.
 

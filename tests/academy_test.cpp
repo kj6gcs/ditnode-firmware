@@ -1,4 +1,4 @@
-#include "../DitNode_Academy_Phase3/Academy.h"
+#include "../DitNode_Academy_Phase4/Academy.h"
 #include <assert.h>
 #include <stdio.h>
 using namespace academy;
@@ -18,5 +18,16 @@ int main(){
   requestStop(route);assert(route==Route::ExitPending&&isPractice(route.load()));assert(!networkAllowed(route.load(),false));
   assert(acknowledgeIdle(route)&&route==Route::Operate);assert(networkAllowed(route.load(),false));assert(!networkAllowed(route.load(),true));
   assert(requestStart(route));requestStop(route);assert(route==Route::Operate&&!acknowledgeIdle(route));
+  assert(exerciseCount==3);s.prepare(2);assert(s.echoing()&&s.audible()&&s.keyed()&&!s.receiving());
+  assert(s.activate(10)&&s.prompt=='K');
+  assert(!echoAnswerAllowed(0,0)&&!echoAnswerAllowed(0,1)&&!echoAnswerAllowed(1,0)&&!echoAnswerAllowed(1,2));
+  for(uint32_t window=1;window<=10;++window){
+    assert(!echoAnswerAllowed(window-1,window));assert(echoAnswerAllowed(window,window));
+    char expected=s.prompt;assert(s.answer(window%2?expected:'?',window));
+    assert(!echoAnswerAllowed(window,0)&&!echoAnswerAllowed(window,window+1));
+  }
+  assert(s.phase==Phase::Complete&&s.correct==5);s.reset();
+  s.prepare(1);assert(s.receiving()&&s.audible()&&!s.keyed());s.prepare(0);assert(!s.audible()&&s.keyed());
+  puts("PASS: echo catalog, key-only scoring, closed/old answer windows, ten-question result");
   puts("PASS: 10-question scoring, invalid answer, hints, complete/reset, all 25 non-repeating letter choices, entry/exit/cancel route, delayed practice-edge rejection");
 }

@@ -23,5 +23,14 @@ run("line('[ACADEMY] STATE active char_rx 0 10 0 0 0 0 0 _');line('[ACADEMY] PLA
 run("line('[ACADEMY] RXREADY 1');$('acadanswer').value='k';$('acadsubmit').onclick()");assert.equal(commands.at(-1),'practice answer 1 K\n');
 run("line('[ACADEMY] STATE active char_rx 1 10 1 0 75 75 0 _');line('[ACADEMY] RXREADY 1');$('acadrepeat').onclick()");assert.equal(commands.at(-1),'practice repeat\n');
 run("line('[ACADEMY] AUDIO_STOP');line('[ACADEMY] STATE idle _ 0 0 0 0 0 0 0 _')");assert.equal(el('acadsubmit').disabled,true);
+run("line('[ACADEMY] EXERCISE char_echo|Echo trainer');$('acadexercise').value='char_echo';$('acadstart').onclick()");assert.equal(commands.at(-1),'practice start char_echo\n');
+run("line('[ACADEMY] STATE active char_echo 0 10 0 0 0 0 0 _');line('[ACADEMY] PLAY 44100 7938 2646 2646')");assert.equal(el('acadprompt').textContent,'?');assert.equal(el('acadanswerlabel').hidden,true);assert.equal(el('acadsubmit').disabled,true);assert.equal(el('acadrepeat').disabled,true);
+run("line('[ACADEMY] RXREADY 1')");assert.equal(el('acadpromptlabel').textContent,'SEND THE CW YOU HEARD');assert.equal(el('acadrepeat').disabled,false);assert.equal(el('acadsubmit').disabled,true);
+run("$('acadanswer').value='K';$('acadsubmit').onclick()");assert.equal(commands.at(-1),'practice start char_echo\n');
+run("$('acadrepeat').onclick()");assert.equal(commands.at(-1),'practice repeat\n');
+run("line('[ACADEMY] STATE active char_echo 1 10 1 0 75 75 0 _');line('[ACADEMY] PLAY 44100 2646')");assert.equal(el('acadrepeat').disabled,true);assert.equal(el('acadscore').textContent,'1 correct · 100% accuracy');
+run("line('[ACADEMY] STATE complete char_echo 10 10 9 0 75 75 0 _')");assert.equal(el('acadprompt').textContent,'9/10');
+run("line('[ACADEMY] STATE idle _ 0 0 0 0 0 0 0 _')");assert.equal(el('acadanswerlabel').hidden,false);
+console.log('PASS: echo discovery, hidden prompt, readiness, replay, typed-answer rejection, score and completion');
 run('closing=true;resetAcademy()');assert.equal(el('acadstart').disabled,true);assert.equal(el('acadprompt').textContent,'—');
 console.log('PASS: Connect discovery, start, prompt, hint, incorrect feedback, result, stop, existing memory parser, disconnect reset');
